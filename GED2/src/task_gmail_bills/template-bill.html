@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雲端服務帳單</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --text: #1d1d1b; --muted: #6b6b66;
+    --line: #e4e3de; --accent: #2f5fd0; --chip: #eef1f8;
+    --aws: #c26a00; --gcp: #1a73e8; --gws: #188038; --gui: #8a4fb8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161615; --card: #1f1f1d; --text: #ecebe6; --muted: #9a9993;
+      --line: #33332f; --accent: #8fb0ff; --chip: #2a2d36;
+      --aws: #f0a040; --gcp: #79aaff; --gws: #6cc58a; --gui: #c49be6;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .stat .k { color: var(--muted); font-size: 13px; }
+  .stat .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat .n { color: var(--muted); font-size: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; margin-bottom: 24px; }
+  table { width: 100%; border-collapse: collapse; min-width: 820px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th.num { text-align: right; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  .vendor { font-weight: 600; white-space: nowrap; }
+  .vendor.aws { color: var(--aws); } .vendor.gcp { color: var(--gcp); } .vendor.gws { color: var(--gws); }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--chip); white-space: nowrap; }
+  .tag.gui { color: var(--gui); }
+  .detail { color: var(--muted); font-size: 13px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h2 { font-size: 17px; margin: 28px 0 10px; }
+  ul.todo { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin: 0; padding: 14px 16px 14px 34px; }
+  ul.todo li { margin: 4px 0; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .filters button { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); cursor: pointer; }
+  .filters button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>雲端服務帳單</h1>
+  <p class="sub">帳單期間 2026/10/1 – 10/31（11 月開立）・來源：Gmail 附件・整理日期 2026/11/20</p>
+
+  <div class="stats">
+    <div class="stat"><div class="k">AWS</div><div class="v">USD 25.44</div><div class="n">1 張 invoice</div></div>
+    <div class="stat"><div class="k">Google Workspace</div><div class="v">USD 277.43</div><div class="n">3 張月結單 + 2 張統一發票</div></div>
+    <div class="stat"><div class="k">Google Cloud</div><div class="v">TWD 29,601</div><div class="n">1 張月結單</div></div>
+    <div class="stat"><div class="k">USD 合計（不重複計發票）</div><div class="v">USD 302.87</div><div class="n">另加 TWD 29,601</div></div>
+  </div>
+
+  <div class="filters" role="group" aria-label="篩選廠商">
+    <button data-f="all" aria-pressed="true">全部</button>
+    <button data-f="aws" aria-pressed="false">AWS</button>
+    <button data-f="gws" aria-pressed="false">Google Workspace</button>
+    <button data-f="gcp" aria-pressed="false">Google Cloud</button>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>廠商</th><th>日期</th><th>類型</th><th>發票／帳單編號</th>
+          <th class="num">金額</th><th>說明</th><th>檔案</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-v="aws">
+          <td class="vendor aws">AWS</td><td>2026-11-01</td><td><span class="tag">Invoice</span></td>
+          <td class="mono">2885765613</td><td class="num">USD 25.44</td>
+          <td>帳戶 522227377554<div class="detail">費用 24.23 + 稅 1.21；信用卡 0118 自動扣款</div></td>
+          <td><a href="AWS_20261101_2885765613_USD25.44_帳戶522227377554_10月月結單.pdf">PDF</a></td>
+        </tr>
+        <tr data-v="gcp">
+          <td class="vendor gcp">Google Cloud</td><td>2026-10-31</td><td><span class="tag">月結單</span></td>
+          <td class="mono">5740331609</td><td class="num">TWD 29,601</td>
+          <td>GCP 帳戶 0129CF-1B8ECE-06F300<div class="detail">付款資料 8726-0326-0237；稅 0%</div></td>
+          <td><a href="GoogleCloud_20261031_5740331609_TWD29601_GCP帳戶0129CF-1B8ECE-06F300月結單.pdf">PDF</a></td>
+        </tr>
+        <tr data-v="gws">
+          <td class="vendor gws">Google Workspace</td><td>2026-10-31</td><td><span class="tag">月結單</span></td>
+          <td class="mono">5728509684</td><td class="num">USD 141.60</td>
+          <td>rosa.systems<div class="detail">Business Standard ×7 = 117.60；AI Expanded Access ×1 = 24.00；稅 0%</div></td>
+          <td><a href="GoogleWorkspace_20261031_5728509684_USD141.60_rosa.systems月結單.pdf">PDF</a></td>
+        </tr>
+        <tr data-v="gws">
+          <td class="vendor gws">Google Workspace</td><td>2026-10-31</td><td><span class="tag">月結單</span></td>
+          <td class="mono">5723188708</td><td class="num">USD 109.37</td>
+          <td>hodala.rosa.systems<div class="detail">Business Starter 使用 ×11 = 92.40、已封存 ×7 = 11.76；VAT 5.21</div></td>
+          <td><a href="GoogleWorkspace_20261031_5723188708_USD109.37_hodala.rosa.systems月結單.pdf">PDF</a></td>
+        </tr>
+        <tr data-v="gws">
+          <td class="vendor gws">Google Workspace</td><td>2026-11-01</td><td><span class="tag gui">統一發票</span></td>
+          <td class="mono">GL-22304638</td><td class="num">USD 109.37</td>
+          <td>hodala.rosa.systems<div class="detail">對應月結單 5723188708（115 年 11-12 月期）</div></td>
+          <td><a href="GoogleWorkspace_20261101_GL22304638_USD109.37_hodala.rosa.systems統一發票.pdf">PDF</a></td>
+        </tr>
+        <tr data-v="gws">
+          <td class="vendor gws">Google Workspace</td><td>2026-10-31</td><td><span class="tag">月結單</span></td>
+          <td class="mono">5728921932</td><td class="num">USD 26.46</td>
+          <td>todothere.com<div class="detail">Business Starter ×3 = 25.20；VAT 1.26</div></td>
+          <td><a href="GoogleWorkspace_20261031_5728921932_USD26.46_todothere.com月結單.pdf">PDF</a></td>
+        </tr>
+        <tr data-v="gws">
+          <td class="vendor gws">Google Workspace</td><td>2026-11-02</td><td><span class="tag gui">統一發票</span></td>
+          <td class="mono">GL-22484282</td><td class="num">USD 26.46</td>
+          <td>todothere.com<div class="detail">對應月結單 5728921932（115 年 11-12 月期）</div></td>
+          <td><a href="GoogleWorkspace_20261102_GL22484282_USD26.46_todothere.com統一發票.pdf">PDF</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>尚未取得</h2>
+  <ul class="todo">
+    <li>AWS 稅務發票：invoice 上註明非 VAT/GST 發票，需至 AWS Billing Console 的 Bills 頁面下載。</li>
+    <li>rosa.systems 的 Google Workspace 統一發票：信箱中只有月結單（稅 0%）。</li>
+    <li>台灣連線（LINE 官方帳號）8 張電子發票：信件無 PDF 附件，需從關貿連結下載，暫不處理。</li>
+  </ul>
+</main>
+<script>
+  document.querySelectorAll('.filters button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = b.dataset.f;
+      document.querySelectorAll('.filters button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      document.querySelectorAll('tbody tr').forEach(function (r) {
+        r.style.display = (f === 'all' || r.dataset.v === f) ? '' : 'none';
+      });
+    });
+  });
+</script>
+</body>
+</html>

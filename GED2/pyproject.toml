@@ -1,0 +1,4 @@
+# CTNotebook 不是可安裝的套件；這個檔只放工具設定。
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

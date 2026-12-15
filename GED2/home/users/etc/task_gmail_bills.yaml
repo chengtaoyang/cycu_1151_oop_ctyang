@@ -1,0 +1,22 @@
+# ★範例檔★ 複製到 etc/ 再修改：cp home/users/etc/task_gmail_bills.yaml etc/
+#   etc/ 不進 Git（實際帳號、資料夾 ID 等只留在本機）；這份範例進 Git，用來記錄格式與預設值。
+#
+# bin/task_gmail_bills_fetch.py 與 bin/task_gmail_bills_list.py 的設定檔。
+# 每個項目設為 null（或整行刪掉）就使用 src/task_gmail_bills/bill_organizer/paths.py 的預設值。
+# 只放一般參數；帳號、OAuth client 與 token 在 etc/google_api.yaml 與 ~/.config/google_api/（說明見 SETUP.md）。
+
+# 狀態檔，記錄已處理的信件與檢查點（預設：~/.config/task_gmail_bills/state.json，程式自動產生）
+state: null
+
+# 輸出根目錄；相對路徑以專案根目錄為基準（預設：var/task_gmail_bills/）
+out: "var/task_gmail_bills"
+
+# 要處理哪個 Gmail 信箱：etc/google_api.yaml 中的帳號名稱（不是 email）
+# 第一次使用前先登入：bin/google_api_login.py <帳號名稱> gmail
+account: work
+
+# 從這天開始搜尋，格式 YYYY-MM-DD；null 表示從上次的檢查點接著搜尋
+since: 2026-10-01
+
+# true：只列出會產生的檔案，不存檔也不改狀態（僅對 run 有效，--list 模式會忽略）
+dry_run: true

@@ -1,0 +1,42 @@
+# ★範例檔★ 複製到 etc/ 再修改：cp home/users/etc/task_drive_sync.yaml etc/
+#   etc/ 不進 Git（實際帳號、資料夾 ID 等只留在本機）；這份範例進 Git，用來記錄格式與預設值。
+#
+# bin/task_drive_sync_*.py 的設定，規格見 src/task_drive_sync/spec.md。
+# 只放一般參數；帳號、OAuth client 與 token 在 etc/google_api.yaml 與 ~/.config/google_api/（說明見 SETUP.md）。
+
+# 要同步哪個 Google 帳號的 Drive：etc/google_api.yaml 中的帳號名稱（不是 email）
+# 第一次使用前先登入：bin/google_api_login.py <帳號名稱> drive
+account: personal
+
+# 本地同步根目錄；相對路徑以專案根目錄為基準
+local_root: "var/task_drive_sync"
+
+# 同步對應表：一組一對一。★改成你自己 Drive 上的資料夾★
+# 先用 bin/task_drive_sync_list.py 查資料夾路徑與 ID，再用 bin/task_drive_sync_list.py --pairs 確認每一組都找得到。
+#   name：本地資料夾名稱，也是 --only 用的名字
+#   drive_path：「我的雲端硬碟」底下的路徑
+#   drive_id：可選；填了就用 ID，資料夾在 Drive 上改名或搬家也不會斷
+#   local：可選；預設 local_root/name
+pairs:
+  - name: MyFolder
+    drive_path: "MyFolder"
+    # drive_id: "在 bin/task_drive_sync_list.py 的輸出中找到的資料夾 ID"
+    # local: "var/task_drive_sync/MyFolder"
+
+# 不同步的檔名樣式（兩邊都適用）
+exclude:
+  - ".DS_Store"
+  - "*.tmp"
+  - "~$*"          # Office 暫存檔
+  - "Icon\r"
+
+# 單檔大小上限（MB）；超過的檔案兩個方向都略過，並在摘要中列出
+max_file_size_mb: 250
+
+# Google 原生檔案匯出的格式
+google_native_export:
+  document: docx       # Google 文件
+  spreadsheet: xlsx    # Google 試算表
+  presentation: pptx   # Google 簡報
+  drawing: pdf         # Google 繪圖
+  # 其他類型（表單、地圖、網站等）無法匯出，一律略過

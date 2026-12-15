@@ -1,0 +1,15 @@
+# 相依套件（google_api 共用層與各 task_*）：pip install -r requirements.txt
+
+# 共用
+PyYAML>=6.0
+requests>=2.31
+
+# Google API（src/google_api/ 共用層：task_gmail_bills 讀 Gmail、task_drive_sync 讀寫 Drive）
+google-api-python-client>=2.100
+google-auth-oauthlib>=1.2
+keyring>=25         # google_api：token 存在鑰匙圈（不能用時改存 ~/.config/google_api/ 下的檔案）
+
+# 測試
+pytest>=8
+
+# task_gmail_bills 另需系統安裝 poppler 的 pdftotext（macOS：brew install poppler）

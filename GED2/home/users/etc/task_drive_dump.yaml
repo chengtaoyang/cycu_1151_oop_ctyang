@@ -1,0 +1,37 @@
+# ★範例檔★ 複製到 etc/ 再修改：cp home/users/etc/task_drive_dump.yaml etc/
+#   etc/ 不進 Git（實際帳號、資料夾 ID 等只留在本機）；這份範例進 Git，用來記錄格式與預設值。
+#
+# bin/task_drive_dump_run.py 的設定：把指定帳號的 Google Drive 整個下載到本地，以雲端為準覆蓋本地。
+# 說明見 src/task_drive_dump/README.md。只放一般參數；帳號與 token 在 etc/google_api.yaml 與 ~/.config/google_api/。
+
+# 要下載哪個 Google 帳號的 Drive：etc/google_api.yaml 中的帳號名稱（不是 email）
+# 第一次使用前先登入：bin/google_api_login.py <帳號名稱> drive
+account: personal
+
+# 下載範圍：都不填就是整個「我的雲端硬碟」（不含「與我共用」和共用雲端硬碟）
+#   drive_path：只下載「我的雲端硬碟」底下的某個資料夾，例如 "工作/B"
+#   drive_id：改用資料夾 ID 指定（用 bin/task_drive_sync_list.py 查）
+drive_path: ""
+drive_id: null
+
+# 本地位置：下載到 local_root/name/；name 預設等於 account
+# 換來源資料夾時請換一個 name，程式不會把不同來源混在同一個資料夾
+local_root: "var/task_drive_dump"
+name: null
+
+# 不下載的檔名樣式；本地符合這些樣式的檔案也不會被當成「雲端沒有」
+exclude:
+  - ".DS_Store"
+  - "~$*"          # Office 暫存檔
+  - "Icon\r"
+
+# 單檔大小上限（MB）；null 表示不限制
+max_file_size_mb: null
+
+# Google 原生檔案匯出的格式（超過 Google 10 MB 匯出上限的會略過）
+google_native_export:
+  document: docx       # Google 文件（也可以 pdf、odt、txt、md）
+  spreadsheet: xlsx    # Google 試算表（也可以 pdf、ods）
+  presentation: pptx   # Google 簡報（也可以 pdf、odp）
+  drawing: pdf         # Google 繪圖（也可以 png、svg、jpg）
+  # 其他類型（表單、地圖、網站等）無法匯出，一律略過
